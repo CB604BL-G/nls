@@ -1,8 +1,8 @@
 #pragma once
 
+#include "nothrow_stl/vector.hpp"
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace posix
 {
@@ -22,6 +22,6 @@ namespace posix
 	void log_error_line(std::string_view msg) noexcept;
 	
 	bool get_dir_list(
-		std::vector<dir_member_type>& save_to,
+		nothrow_stl::vector<dir_member_type>& save_to,
 		std::string_view path) noexcept;
 }

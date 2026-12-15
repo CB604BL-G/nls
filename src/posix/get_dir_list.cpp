@@ -1,3 +1,4 @@
+#include "nothrow_stl/vector.hpp"
 #include "posix.hpp"
 #include <cstddef>
 #include <dirent.h>
@@ -49,24 +50,20 @@ public:
 };
 
 bool posix::get_dir_list(
-	std::vector<dir_member_type> &save_to,
+	nothrow_stl::vector<dir_member_type> &save_to,
 	std::string_view path) noexcept
 {
 	posix_dir_raii dir = path;
 	if (dir.is_failed())
 	{
-		log_error_line("posix::get_dir_list: failed to open the directory");
+		log_error_line("nls: failed to open the directory");
 		return false;
 	}
 
-	try
+	save_to.clear();
+	if (not save_to.reserve(512))
 	{
-		save_to.clear();
-		save_to.reserve(512);
-	}
-	catch (...)
-	{
-		log_error_line("posix::get_dir_list: failed to pre-allocated memory");
+		log_error_line("nls: failed to pre-allocated memory");
 		return false;
 	}
 	
@@ -79,22 +76,17 @@ bool posix::get_dir_list(
 			if (errno != 0)
 			{
 				save_to.clear();
-				log_error_line("posix::get_dir_list: failed to read the directory");
+				log_error_line("nls: failed to read the directory");
 				return false;
 			}
 			break;
 		}
 
-		try
+		if (not save_to.emplace_back(dir_member_type{
+			.name = entry->d_name,
+			.should_be_hidden = (entry->d_name[0] == '.')}))
 		{
-			save_to.emplace_back(dir_member_type{
-				.name = entry->d_name,
-				.should_be_hidden = (entry->d_name[0] == '.')
-			});
-		}
-		catch (...)
-		{
-			log_error_line("posix::get_dir_list: failed to append a path info");
+			log_error_line("nls: failed to append a path info");
 			save_to.clear();
 			return false;
 		}
