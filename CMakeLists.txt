@@ -11,6 +11,8 @@ add_executable(
 	nls
 	"src/nls.cpp"
 	"src/posix/get_dir_list.cpp"
+	"src/posix/get_path_category.cpp"
+	"src/posix/get_path_executable_status.cpp"
 	"src/posix/log_error_line.cpp"
 )
 

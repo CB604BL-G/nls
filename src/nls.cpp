@@ -49,6 +49,19 @@ auto main(int argc, char** args) -> int
 		nothrow_stl::vector<posix::dir_member_type> dir_members;
 		if (not posix::get_dir_list(dir_members, dir_path))
 			return 1;
+		for (auto& member : dir_members)
+		{
+			if (not posix::get_path_category(
+					member.category,
+					dir_path,
+					member.name) or
+				not posix::get_path_executable_status(
+					member.is_executable,
+					dir_path,
+					member.name)
+				)
+				return 1;
+		}
 		if (not dir_blocks.push_back(std::move(dir_members)))
 		{
 			posix::log_error_line("nls: std::vector went broken");
@@ -63,7 +76,7 @@ auto main(int argc, char** args) -> int
 			std::printf("%s:\n", paths[index].data());
 
 		for( const auto& member : block)
-			std::puts(member.name.data());
+			member.print_self();
 
 		if (dir_blocks.get_size() > 1 and index != dir_blocks.get_size() - 1)
 			std::puts("");

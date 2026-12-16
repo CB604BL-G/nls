@@ -71,7 +71,7 @@ bool posix::get_dir_list(
 	{
 		errno = 0;
 		dirent* entry = readdir(*dir);
-		if (entry == NULL)
+		if (entry == nullptr)
 		{
 			if (errno != 0)
 			{
