@@ -1,5 +1,6 @@
 #include "posix.hpp"
 #include <fcntl.h>
+#include <linux/stat.h>
 #include <string_view>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -29,11 +30,13 @@ bool posix::get_path_category(
 	}
 
 	if (S_ISLNK(st.st_mode))
-		category_result = path_category::link;
+		category_result = path_category::symlink;
 	else if (S_ISDIR(st.st_mode))
-		category_result = path_category::dir;
+		category_result = path_category::directory;
 	else if (S_ISREG(st.st_mode))
-		category_result = path_category::file;
+		category_result = path_category::regular;
+	else if (S_ISSOCK(st.st_mode))
+		category_result = path_category::socket;
 	else
 	{
 		log_error_line("nls: unsupported path category");

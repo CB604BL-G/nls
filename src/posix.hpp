@@ -10,9 +10,11 @@ namespace posix
 {
 	enum class path_category
 	{
-		file,
-		dir,
-		link
+		regular,
+		directory,
+		symlink,
+		dangling_symlink,
+		socket
 	};
 	
 	struct dir_fd
@@ -38,12 +40,16 @@ namespace posix
 		{
 			switch (category)
 			{
-			case posix::path_category::file:
+			case posix::path_category::regular:
 				return is_executable ? "\033[0;32;1m" : "";
-			case posix::path_category::dir:
+			case posix::path_category::directory:
 				return "\033[0;34;1m";
-			case posix::path_category::link:
+			case posix::path_category::symlink:
 				return "\033[0;3;4;36;1m";
+			case posix::path_category::dangling_symlink:
+				return "\033[0;3;4;31;1m";
+			case posix::path_category::socket:
+				return "\033[0;35;1m";
 			}
 		}
 
