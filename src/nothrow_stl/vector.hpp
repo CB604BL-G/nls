@@ -92,6 +92,8 @@ namespace nothrow_stl
 		[[nodiscard]]
 		size_type get_size() const noexcept { return storage.size(); }
 
+		reference back() noexcept { return storage.back(); }
+
 		iterator begin() noexcept { return storage.begin(); }
 		iterator end() noexcept { return storage.end(); }
 		const_iterator begin() const noexcept { return storage.begin(); }

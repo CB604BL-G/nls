@@ -1,3 +1,4 @@
+#include "directory/metadata_type.hpp"
 #include "nothrow_stl/vector.hpp"
 #include "posix.hpp"
 #include <cerrno>
@@ -8,7 +9,6 @@
 #include <string_view>
 #include <unistd.h>
 #include <utility>
-#include <vector>
 
 auto main(int argc, char** args) -> int
 {
@@ -34,53 +34,35 @@ auto main(int argc, char** args) -> int
 		}
 	}
 
-	nothrow_stl::vector<nothrow_stl::vector<posix::dir_member_type>> dir_blocks;
 	if (paths.is_empty())
 	{
 		if (not paths.emplace_back("."))
 		{
 			posix::log_error_line("nls: std::vector went broken");
-			return 1;
+			return -1;
 		}
 	}
 
-	for (const auto& dir_path : paths)
+	nothrow_stl::vector<directory::metadata_type> dirs;
+	for (const auto& path : paths)
 	{
-		nothrow_stl::vector<posix::dir_member_type> dir_members;
-		if (not posix::get_dir_list(dir_members, dir_path))
-			return 1;
-		for (auto& member : dir_members)
-		{
-			if (not posix::get_path_category(
-					member.category,
-					dir_path,
-					member.name) or
-				not posix::get_path_executable_status(
-					member.is_executable,
-					dir_path,
-					member.name)
-				)
-				return 1;
-		}
-		if (not dir_blocks.push_back(std::move(dir_members)))
+		directory::metadata_type dir;
+		if (not dir.get_metadata(path))
+			return -1;
+
+		if (not dirs.push_back(std::move(dir)))
 		{
 			posix::log_error_line("nls: std::vector went broken");
-			return 1;
+			return -1;
 		}
 	}
 
 	std::size_t index = 0;
-	for (const auto& block : dir_blocks)
+	for (const auto& dir : dirs)
 	{
-		if (dir_blocks.get_size() > 1)
-			std::printf("%s:\n", paths[index].data());
-
-		for( const auto& member : block)
-			member.print_self();
-
-		if (dir_blocks.get_size() > 1 and index != dir_blocks.get_size() - 1)
-			std::puts("");
-
+		dir.print_self(
+			dirs.get_size() > 1,
+			index == dirs.get_size() - 1);
 		++index;
 	}
 }

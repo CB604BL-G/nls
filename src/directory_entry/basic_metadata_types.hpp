@@ -1,68 +1,86 @@
 #pragma once
 
+#include "directory_entry/common_metadata_type.hpp"
 #include <concepts>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <variant>
 
 namespace directory_entry::basic_metadata_types
-{
+{	
 	struct regular_file
 	{
-		bool is_executable;
+		common_metadata_type common_metadata;
+		bool is_executable = false;
 
 		std::string_view get_style() const noexcept;
 
 		[[nodiscard]]
-		bool get_metadata(
-			std::string_view directory_path,
-			std::string_view entry_name) noexcept;
+		bool get_metadata(common_metadata_type&&) noexcept;
+		void print_unique_metadata() const noexcept;
 	};
 
 	struct directory
 	{
+		common_metadata_type common_metadata;
+		
 		std::string_view get_style() const noexcept;
-		[[nodiscard]] bool get_metadata(...) noexcept;
+		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
+		void print_unique_metadata() const noexcept;
 	};
 
 	struct symbolic_link
 	{
-		std::string point_to;
-		bool is_dangling;
+		common_metadata_type common_metadata;
+
+		std::string point_to = "";
+		bool is_dangling = false;
 
 		std::string_view get_style() const noexcept;
 
 		[[nodiscard]]
-		bool get_metadata(
-			std::string_view directory_path,
-			std::string_view entry_name) noexcept;
+		bool get_metadata(common_metadata_type&& status) noexcept;
+		void print_unique_metadata() const noexcept;
 	};
 
 	struct block_special_file
 	{
+		common_metadata_type common_metadata;
+
 		std::string_view get_style() const noexcept;
-		[[nodiscard]] bool get_metadata(...) noexcept;
+		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
+		void print_unique_metadata() const noexcept;
 	};
 
 	struct character_special_file
 	{
+		common_metadata_type common_metadata;
+
 		std::string_view get_style() const noexcept;
-		[[nodiscard]] bool get_metadata(...) noexcept;
+		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
+		void print_unique_metadata() const noexcept;
 	};
 
 	//FIFO
 	struct named_pipe
 	{
+		common_metadata_type common_metadata;
+
 		std::string_view get_style() const noexcept;
-		[[nodiscard]] bool get_metadata(...) noexcept;
+		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
+		void print_unique_metadata() const noexcept;
 	};
 
 	//System Expansion
 	struct socket
 	{
+		common_metadata_type common_metadata;
+
 		std::string_view get_style() const noexcept;
-		[[nodiscard]] bool get_metadata(...) noexcept;
+		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
+		void print_unique_metadata() const noexcept;
 	};
 }
 
@@ -73,10 +91,13 @@ namespace directory_entry
 	requires (const T& entry_metadata)
 	{
 		{ entry_metadata.get_style() } -> std::same_as<std::string_view>;
+		{ entry_metadata.print_unique_metadata() };
 	} and
-	requires (T& entry_metadata, std::string_view directory_path, std::string_view entry_name)
+	requires (
+		T& entry_metadata,
+		common_metadata_type&& common_metadata)
 	{
-		{ entry_metadata.get_metadata(directory_path, entry_name) } -> std::same_as<bool>;
+		{ entry_metadata.get_metadata(std::move(common_metadata)) } -> std::same_as<bool>;
 	};
 
 	template<metadata_concept... EMT>

@@ -19,6 +19,9 @@ ln -s directory ./test_paths/symlink
 # Dangling Symlink
 ln -s notexisted ./test_paths/dangling_symlink
 
+# Named Pipe
+mkfifo ./test_paths/named_pipe
+
 # Socket
 if command -v python3 >/dev/null 2>&1; then
 	python3 -c "import socket; socket.socket(socket.AF_UNIX).bind('./test_paths/socket')"

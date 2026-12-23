@@ -1,6 +1,7 @@
 #pragma once
 
-#include <string_view>
+#include "directory_entry/common_metadata_type.hpp"
+
 namespace directory_entry
 {
 	enum class category
@@ -17,7 +18,6 @@ namespace directory_entry
 	[[nodiscard]]
 	bool get_category(
 		category& result,
-		std::string_view directory_path,
-		std::string_view entry_name
+		const status_type& status
 	) noexcept;
 }

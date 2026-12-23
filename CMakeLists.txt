@@ -10,10 +10,12 @@ set(CMAKE_CXX_STANDARD 20)
 add_executable(
 	nls
 	"src/nls.cpp"
-	"src/posix/get_dir_list.cpp"
-	"src/posix/get_path_category.cpp"
-	"src/posix/get_path_executable_status.cpp"
 	"src/posix/log_error_line.cpp"
+
+	"src/directory/metadata_type.cpp"
+	"src/directory_entry/common_metadata_type.cpp"
+	"src/directory_entry/metadata_type.cpp"
+	"src/directory_entry/category.cpp"
 
 	# Directory Entries
 	"src/directory_entry/basic_metadata_types/regular_file.cpp"
