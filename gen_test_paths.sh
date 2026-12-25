@@ -13,8 +13,11 @@ touch ./test_paths/regular
 touch ./test_paths/executable
 chmod +x ./test_paths/executable
 
-# Symlink
-ln -s directory ./test_paths/symlink
+# Symlink Point to Directory
+ln -s directory ./test_paths/symlink_to_dir
+
+# Symlink Point to Other
+ln -s regular ./test_paths/symlink_to_regualr
 
 # Dangling Symlink
 ln -s notexisted ./test_paths/dangling_symlink

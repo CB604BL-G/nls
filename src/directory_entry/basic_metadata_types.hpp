@@ -1,6 +1,7 @@
 #pragma once
 
 #include "directory_entry/common_metadata_type.hpp"
+#include "nerd_icon/item_type.hpp"
 #include <concepts>
 #include <optional>
 #include <string>
@@ -16,6 +17,7 @@ namespace directory_entry::basic_metadata_types
 		bool is_executable = false;
 
 		std::string_view get_style() const noexcept;
+		const nerd_icon::item_type& get_icon() const noexcept;
 
 		[[nodiscard]]
 		bool get_metadata(common_metadata_type&&) noexcept;
@@ -27,6 +29,7 @@ namespace directory_entry::basic_metadata_types
 		common_metadata_type common_metadata;
 		
 		std::string_view get_style() const noexcept;
+		const nerd_icon::item_type& get_icon() const noexcept;
 		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
 		void print_unique_metadata() const noexcept;
 	};
@@ -37,8 +40,10 @@ namespace directory_entry::basic_metadata_types
 
 		std::string point_to = "";
 		bool is_dangling = false;
+		bool is_point_to_a_directory = false;
 
 		std::string_view get_style() const noexcept;
+		const nerd_icon::item_type& get_icon() const noexcept;
 
 		[[nodiscard]]
 		bool get_metadata(common_metadata_type&& status) noexcept;
@@ -50,6 +55,7 @@ namespace directory_entry::basic_metadata_types
 		common_metadata_type common_metadata;
 
 		std::string_view get_style() const noexcept;
+		const nerd_icon::item_type& get_icon() const noexcept;
 		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
 		void print_unique_metadata() const noexcept;
 	};
@@ -59,6 +65,7 @@ namespace directory_entry::basic_metadata_types
 		common_metadata_type common_metadata;
 
 		std::string_view get_style() const noexcept;
+		const nerd_icon::item_type& get_icon() const noexcept;
 		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
 		void print_unique_metadata() const noexcept;
 	};
@@ -69,6 +76,7 @@ namespace directory_entry::basic_metadata_types
 		common_metadata_type common_metadata;
 
 		std::string_view get_style() const noexcept;
+		const nerd_icon::item_type& get_icon() const noexcept;
 		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
 		void print_unique_metadata() const noexcept;
 	};
@@ -79,6 +87,7 @@ namespace directory_entry::basic_metadata_types
 		common_metadata_type common_metadata;
 
 		std::string_view get_style() const noexcept;
+		const nerd_icon::item_type& get_icon() const noexcept;
 		[[nodiscard]] bool get_metadata(common_metadata_type&&) noexcept;
 		void print_unique_metadata() const noexcept;
 	};
@@ -91,6 +100,7 @@ namespace directory_entry
 	requires (const T& entry_metadata)
 	{
 		{ entry_metadata.get_style() } -> std::same_as<std::string_view>;
+		{ entry_metadata.get_icon() } -> std::same_as<const nerd_icon::item_type&>;
 		{ entry_metadata.print_unique_metadata() };
 	} and
 	requires (

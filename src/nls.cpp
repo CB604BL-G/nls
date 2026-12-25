@@ -1,6 +1,8 @@
 #include "directory/metadata_type.hpp"
+#include "global_configs.hpp"
 #include "nothrow_stl/vector.hpp"
 #include "posix.hpp"
+#include "printer_type.hpp"
 #include <cerrno>
 #include <cstddef>
 #include <cstdio>
@@ -12,7 +14,14 @@
 
 auto main(int argc, char** args) -> int
 {
+	printer_type::init();
+	auto& printer = printer_type::get_instance();
+	
 	std::span<char*> arg_span{args + 1, args + argc};
+
+	auto& configs = get_global_configs();
+
+	configs.is_tty_mode = (isatty(STDOUT_FILENO));
 
 	nothrow_stl::vector<std::string_view> paths;
 	for (const auto& arg : arg_span)
@@ -32,6 +41,8 @@ auto main(int argc, char** args) -> int
 			std::puts("nls [dir]...");
 			return 0;
 		}
+		else if (not strcmp(arg, "--hide-symlink-point-to"))
+			configs.hide_symlink_point_to = true;
 	}
 
 	if (paths.is_empty())
@@ -64,5 +75,12 @@ auto main(int argc, char** args) -> int
 			dirs.get_size() > 1,
 			index == dirs.get_size() - 1);
 		++index;
+	}
+
+	printer.flush();
+	if (not printer.is_good())
+	{
+		posix::log_error_line("nls: stdout went broken");
+		return 127;
 	}
 }

@@ -2,7 +2,9 @@
 #include "directory_entry/basic_metadata_types.hpp"
 #include "directory_entry/category.hpp"
 #include "directory_entry/common_metadata_type.hpp"
-#include <cstdio>
+#include "global_configs.hpp"
+#include "nerd_icon/item_type.hpp"
+#include "printer_type.hpp"
 #include <fcntl.h>
 #include <string_view>
 #include <sys/stat.h>
@@ -87,6 +89,13 @@ directory_entry::metadata_type::
 print_self() const noexcept
 {
 	if (not has_metadata()) return;
+
+	const nerd_icon::item_type& icon = std::visit(
+		[](const auto& entry) noexcept -> const nerd_icon::item_type&
+		{
+			return entry.get_icon();
+		}, *storage
+	);
 	
 	std::string_view style = std::visit(
 		[](auto& entry) noexcept -> std::string_view
@@ -94,12 +103,14 @@ print_self() const noexcept
 			return entry.get_style();
 		}, *storage);
 
-	std::printf(
-		"\033[%.*sm%s\033[0m",
-		static_cast<int>(style.length()),
-		style.data(),
-		get_common_metadata().name.c_str()	
-	);
+	auto& printer = printer_type::get_instance();
+
+	if (get_global_configs().is_tty_mode)
+		printer.print_strings("\033[0;1;38;2;", icon.color, "m", icon.icon, " ");
+	else
+		printer.print_strings(icon.icon, " ");
+	
+	printer.print_path(style, get_common_metadata().name);
 
 	std::visit(
 		[](const auto& entry)
@@ -108,5 +119,5 @@ print_self() const noexcept
 		},
 		*storage);
 
-	std::puts("");
+	printer.new_line();
 }

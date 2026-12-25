@@ -1,4 +1,5 @@
 #include "directory_entry/basic_metadata_types.hpp"
+#include "nerd_icon/item_type.hpp"
 #include <string_view>
 #include <utility>
 
@@ -7,6 +8,13 @@ directory_entry::basic_metadata_types::directory::
 get_style() const noexcept
 {
 	return "0;1;34";
+}
+
+const nerd_icon::item_type&
+directory_entry::basic_metadata_types::directory::
+get_icon() const noexcept
+{
+	return nerd_icon::directory_default;
 }
 
 bool

@@ -12,6 +12,9 @@ add_executable(
 	"src/nls.cpp"
 	"src/posix/log_error_line.cpp"
 
+	"src/global_configs.cpp"
+	"src/printer_type.cpp"
+
 	"src/directory/metadata_type.cpp"
 	"src/directory_entry/common_metadata_type.cpp"
 	"src/directory_entry/metadata_type.cpp"
@@ -25,6 +28,20 @@ add_executable(
 	"src/directory_entry/basic_metadata_types/character_special_file.cpp"
 	"src/directory_entry/basic_metadata_types/named_pipe.cpp"
 	"src/directory_entry/basic_metadata_types/socket.cpp"
+)
+
+target_precompile_headers(
+	nls PRIVATE
+	<vector>
+	<string>
+	<memory>
+	<algorithm>
+	<ranges>
+	<concepts>
+	<iterator>
+	<type_traits>
+	<utility>
+	<functional>
 )
 
 target_include_directories(
