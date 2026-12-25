@@ -1,3 +1,3 @@
 #!/bin/bash
 ./build.sh
-cp ./.build/nls ${PATH}/nls
+cmake --install ./.build/ --prefix "${PREFIX:-/usr/local}"

@@ -48,3 +48,10 @@ target_include_directories(
 	nls PRIVATE
 	"src"
 )
+
+include(GNUInstallDirs)
+
+install(
+	TARGETS nls
+	RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
